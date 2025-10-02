@@ -1,0 +1,12 @@
+framework:
+  cache: # disable cache for tests
+
+
+services:
+  cache.adapter.array:
+    class: Symfony\Component\Cache\Adapter\ArrayAdapter # keep cache in array so it get cleansed with kernel:reboot()
+
+  serializer.mapping.cache.class_metadata_factory: # disable serializer cache for tests
+    class: Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory
+    arguments:
+      - '@serializer.mapping.class_metadata_loader'

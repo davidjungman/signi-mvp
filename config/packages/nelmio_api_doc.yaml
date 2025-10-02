@@ -1,0 +1,20 @@
+nelmio_api_doc:
+    models: { use_jms: false }
+    use_validation_groups: true
+    documentation:
+        info:
+            title: Signi - MVP
+            description: App for Signi MVP interview coding challenge
+            version: 1.0.0
+        components:
+            securitySchemes:
+                Bearer:
+                    type: http
+                    scheme: bearer
+                    bearerFormat: JWT
+        security:
+            - Bearer: [ ]
+    areas:
+        path_patterns:
+            - ^/api(?!/doc.*$)
+            - ^/api(?!/doc$)

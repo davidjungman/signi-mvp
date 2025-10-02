@@ -1,0 +1,70 @@
+version: '3'
+
+services:
+  db:
+    container_name: db
+    image: mariadb:10.3 # same as dump.sql
+    environment:
+      MARIADB_DATABASE: db
+      MARIADB_ROOT_PASSWORD: password
+      MARIADB_USER: root
+    volumes:
+      - database_data:/var/lib/mysql:rw
+    hostname: db-container
+    ports:
+      - "5432:5432"
+    networks:
+      - symfony
+
+  php:
+    hostname: php-container
+    container_name: php
+    build:
+      context: .
+      dockerfile: ./docker/php-fpm/Dockerfile.php-fpm
+    volumes:
+      - .:/var/www/symfony
+      - ./docker/php-fpm/php-xdebug.ini:/usr/local/etc/php/conf.d/php-xdebug.ini
+      - ./docker/php-fpm/php-file-upload.ini:/usr/local/etc/php/conf.d/php-file-upload.ini
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PHP_INI_MEMORY_LIMIT: "1G"
+    ports:
+      - "9001:9000"
+    networks:
+      - symfony
+
+  nginx:
+    container_name: nginx
+    build:
+      context: .
+      dockerfile: ./docker/nginx/Dockerfile.nginx
+    depends_on:
+      - php
+    volumes:
+      - .:/var/www/symfony
+    hostname: nginx-container
+    ports:
+      - "80:80"
+    networks:
+      - symfony
+
+  adminer:
+    container_name: adminer
+    ports:
+      - "8080:8080"
+    image: adminer
+    restart: always
+    depends_on:
+      - db
+    hostname: adminer-container
+    networks:
+      - symfony
+
+volumes:
+  database_data:
+
+networks:
+  symfony:
+    driver: bridge
